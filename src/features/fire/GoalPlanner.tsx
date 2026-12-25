@@ -146,16 +146,20 @@ export function GoalPlanner({
       changed.current = true;
       setValues((v) => ({
         ...v,
-        cash: String(seed.cash),
-        tsumitate: String(seed.tsumitate),
-        growth: String(seed.growth),
-        taxable: String(seed.taxable),
+        ...(seed.hasAssets
+          ? {
+              cash: String(seed.cash),
+              tsumitate: String(seed.tsumitate),
+              growth: String(seed.growth),
+              taxable: String(seed.taxable),
+            }
+          : {}),
         taxableCost: "",
         monthlyCash: seed.monthlyCash === null ? "" : String(seed.monthlyCash),
         monthlyInvestment: seed.monthlyInvestment === null ? "" : String(seed.monthlyInvestment),
       }));
       setSource(
-        `${today} 불러옴. 잔액은 계좌별 마지막 기록이며 확인일이 다를 수 있습니다. 미기록  ${seed.missing}개 계좌. 기타 자산  ${yen(seed.other)} 은 분류할 수 없어 제외했습니다. 필요하면 현금·주식에 직접 나누어 입력해 주세요.${seed.months.length ? `완료 월  ${seed.months.join("・")} 의 ${seed.months.length}개 평균을 사용했습니다(미기록 월과 이번 달 제외).` : "완료 월의 수입·지출이 없어 월 저축·적립액을 직접 입력해 주세요."}`,
+        `${today} 불러옴. ${seed.hasAssets ? `잔액은 계좌별 마지막 기록이며 확인일이 다를 수 있습니다. 미기록 ${seed.missing}개 계좌. 기타 자산 ${yen(seed.other)}은 제외했습니다.` : "잔액 기록이 없어 기존 자산 입력을 유지했습니다."} ${seed.months.length ? `완료 월 ${seed.months.join("・")} 의 ${seed.months.length}개 평균을 사용했습니다(미기록 월과 이번 달 제외).` : "완료 월의 수입·지출이 없어 월 저축·적립액을 직접 입력해 주세요."}`,
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "기록을 불러올 수 없습니다.");

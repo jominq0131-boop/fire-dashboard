@@ -186,8 +186,9 @@ export function projectGoal(s: GoalAssumptions): GoalResult {
 export function goalSeed(overview: PortfolioOverview, currentMonth: string) {
   assertMonth(currentMonth);
   const total = currentTotal(overview.current);
-  if (typeof total !== "number")
-    throw new Error("사용할 수 있는 잔액이 없습니다. 현재 자산을 입력해 주세요.");
+  if (total === "overflow") throw new Error("자산 합계가 계산 범위를 초과합니다.");
+  if (total === null && !overview.months.some((m) => m.month < currentMonth && m.records.cash))
+    throw new Error("사용할 수 있는 잔액과 완료 월 수입·지출이 없습니다.");
   if (overview.months.length > 12) throw new Error("참조할 수 있는개월 수를 초과합니다.");
   const balances = { cash: 0, tsumitate: 0, growth: 0, taxable: 0 };
   let other = 0;
@@ -220,6 +221,7 @@ export function goalSeed(overview: PortfolioOverview, currentMonth: string) {
     Number(n < 0n ? -round(-n, BigInt(months.length)) : round(n, BigInt(months.length)));
   return {
     ...balances,
+    hasAssets: total !== null,
     other,
     missing: overview.current.accounts.length - overview.current.balances.length,
     months: months.map((m) => m.month),

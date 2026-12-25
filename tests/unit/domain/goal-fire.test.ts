@@ -132,4 +132,37 @@ describe("goal-driven FIRE", () => {
       goalSeed({ current: { accounts: [], balances: [] }, latest: null, months: [] }, "2026-09"),
     ).toThrow();
   });
+  it("loads completed cash flow without requiring account balances", () => {
+    const seed = goalSeed(
+      {
+        current: { accounts: [], balances: [] },
+        latest: null,
+        months: [
+          {
+            month: "2026-08",
+            accounts: [],
+            records: {
+              balances: [],
+              cash: {
+                id: "synthetic",
+                month: "2026-08",
+                income: 100,
+                expenses: 60,
+                investmentContribution: 15,
+                createdAt: "2026-08-31T00:00:00.000Z",
+                updatedAt: "2026-08-31T00:00:00.000Z",
+              },
+            },
+          },
+        ],
+      },
+      "2026-09",
+    );
+    expect(seed).toMatchObject({
+      hasAssets: false,
+      monthlyCash: 25,
+      monthlyInvestment: 15,
+      months: ["2026-08"],
+    });
+  });
 });

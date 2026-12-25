@@ -10,8 +10,8 @@ export function MonthlyOverview({ source }: { source: MetricsSource | null }) {
   if (!source)
     return (
       <article className="asset-card">
-        <h2>이달에 기록한 자산</h2>
-        <p>월별 기록에서 대상 월을 불러오면 저장된 금액을 집계합니다.</p>
+        <h2>월별 요약</h2>
+        <p>대상 월을 불러오면 계좌 합계와 월 수지를 각각 표시합니다.</p>
         <strong aria-label="금융자산: 데이터 없음">—</strong>
       </article>
     );
@@ -28,8 +28,9 @@ export function MonthlyOverview({ source }: { source: MetricsSource | null }) {
   }
   return (
     <article className="asset-card" aria-label="월별 요약">
-      <h2>금융자산</h2>
+      <h2>월별 요약</h2>
       <p>{source.month} · 저장된 기록</p>
+      <h3>이 월에 입력한 계좌 잔액 합계</h3>
       <div className="asset-value">
         <strong>{format(metrics.assets)}</strong>
       </div>
@@ -38,6 +39,10 @@ export function MonthlyOverview({ source }: { source: MetricsSource | null }) {
       </p>
       <p className="field-hint">
         입력한 계좌의 합계입니다. 미입력을 0엔으로 취급하지 않습니다. 부채를 뺀 순자산이 아닙니다.
+      </p>
+      <h3>월 수입·지출 결과</h3>
+      <p className="field-hint">
+        월 수지는 계좌 잔액 없이도 저장·집계됩니다. 잔액에 자동으로 더하지 않습니다.
       </p>
       <dl className="metrics-list">
         {(

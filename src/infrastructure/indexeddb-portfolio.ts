@@ -122,7 +122,7 @@ export class IndexedDbPortfolioRepository implements PortfolioRepository, Backup
         read(index.openKeyCursor(IDBKeyRange.bound("1900-01", asOf), "prev"), (cursor) => {
           const latestMonth = cursor ? String(cursor.key) : null;
           if (latestMonth) assertMonth(latestMonth);
-          const months = historyMonths(end ?? latestMonth ?? asOf);
+          const months = historyMonths(end ?? asOf);
           const range = IDBKeyRange.bound(months[0], months[months.length - 1]);
           read(index.count(range), (count) => {
             assertCapacity(count, months.length * MAX_ACCOUNTS);

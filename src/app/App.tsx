@@ -34,6 +34,7 @@ export function App({
   const [summary, setSummary] = useState<MetricsSource | null>(null);
   const fireRef = useRef<{ useAssets: (value: number, source: string) => boolean }>(null);
   const [revision, setRevision] = useState(0);
+  const [accountsRevision, setAccountsRevision] = useState(0);
   const [importRevision, setImportRevision] = useState(0);
   const navigationRef = useRef<{
     openMonth: (month: string) => void;
@@ -166,6 +167,7 @@ export function App({
               repository={monthlyRepository}
               accountsRepository={accountRepository}
               onSummary={publish}
+              accountsRevision={accountsRevision}
               navigationRef={navigationRef}
             />
             <MonthlyOverview source={summary} />
@@ -173,7 +175,10 @@ export function App({
           <div id="accounts">
             <AccountManager
               repository={accountRepository}
-              onChanged={refresh}
+              onChanged={() => {
+                refresh();
+                setAccountsRevision((n) => n + 1);
+              }}
               revision={importRevision}
             />
           </div>
@@ -189,6 +194,7 @@ export function App({
           repository={backupRepository}
           onImported={() => {
             refresh();
+            setAccountsRevision((n) => n + 1);
             setImportRevision((n) => n + 1);
           }}
         />
