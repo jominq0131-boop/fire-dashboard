@@ -4,7 +4,11 @@
 
 실제 체크아웃은 `C:\Users\MINGYU\Documents\Codex\2026-09-04\fire-dashboard-next`입니다. 이전 사본 `files-pasted-by-the-user-fire`는 수정하지 않습니다. 저장소는 `jominq0131-boop/fire-dashboard`, 배포는 GitHub Pages입니다.
 
-## 현재 작업 — Milestone20 월말 기록
+## 현재 작업 — Milestone21 일관성
+
+[Issue #59](https://github.com/jominq0131-boop/fire-dashboard/issues/59)의 [일관성 계약](milestone-21-plan.md)에 따라 월 수지·계좌·FIRE·차트 연결을 개선합니다. 시작 main e5bce17의 CI와 Pages 성공을 확인했습니다.
+
+## 직전 작업 — Milestone20 월말 기록
 
 시작 main 93445f2의 CI·Pages 성공을 확인했습니다. [Issue #57](https://github.com/jominq0131-boop/fire-dashboard/issues/57), codex/milestone-20-monthly-close에서 [월말 기록 계약](milestone-20-plan.md)을 구현합니다. 저장 기록과 DB/백업 구조를 보존하며 날짜 기반 월 선택, 과거 이동, 잔액 일괄 저장과 수지 미리보기를 제공합니다. 출시 증거는 연결 PR에 남깁니다.
 

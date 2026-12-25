@@ -58,6 +58,11 @@ export function AssetOverview({
   const latest = data?.latest;
   const current = data?.current;
   const total = current ? currentTotal(current) : null;
+  const cashMonth = data?.months
+    .slice()
+    .reverse()
+    .find((source) => source.month <= localMonth() && source.records.cash);
+  const cashMetrics = cashMonth ? monthlyMetrics(cashMonth) : null;
   const rows =
     data?.months.map((source, index) => ({
       source,
@@ -137,12 +142,46 @@ export function AssetOverview({
             )}
             {latest && (
               <button type="button" onClick={() => onSelectMonth(latest.month)}>
-                이달 상세 보기
+                최근 잔액 월 상세 보기
               </button>
             )}
           </>
         )}
       </article>
+      {!error && !busy && (
+        <article className="asset-card" aria-label="최근 월 수지">
+          <h2>최근 월 수지</h2>
+          {cashMonth && cashMetrics ? (
+            <>
+              <p>{cashMonth.month} · 저장된 월 전체 수입·지출</p>
+              <dl className="metrics-list">
+                {(
+                  [
+                    ["수입", cashMetrics.income],
+                    ["소비 지출", cashMetrics.expenses],
+                    ["소비 후 수지", cashMetrics.surplus],
+                    ["투자 납입", cashMetrics.investmentContribution],
+                    ["투자 후 잔액", cashMetrics.remainingCash],
+                  ] as const
+                ).map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{yen(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="field-hint">
+                월 수지는 계좌 잔액과 별도로 집계합니다. 계좌에 자동으로 더하지 않습니다.
+              </p>
+              <button type="button" onClick={() => onSelectMonth(cashMonth.month)}>
+                수지 기록 보기
+              </button>
+            </>
+          ) : (
+            <p>최근 12개월에 저장된 수입·지출이 없습니다.</p>
+          )}
+        </article>
+      )}
       <article className="asset-card trend-card">
         <div className="section-heading">
           <h2>자산 변화</h2>

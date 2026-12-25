@@ -16,7 +16,7 @@ test("inspect history with keyboard and pointer, filter, drill down and guarded 
     detail = page.getByRole("region", { name: "선택 월 상세" }),
     fire = page.locator("#fire");
   await expect(detail).toContainText("2026-09 기록");
-  await expect(detail.locator("dd")).toHaveText(["100 엔", "20 엔", "30 엔"]);
+  await expect(detail.locator("dd")).toHaveText(["100 엔", "20 엔", "30 엔", "80 엔", "50 엔"]);
   await expect(detail).toContainText("20 엔");
   await expect(overview.locator(".recharts-line-curve")).toHaveCount(1);
   await expect(overview.locator(".recharts-area-area")).toHaveCount(1);
@@ -24,7 +24,7 @@ test("inspect history with keyboard and pointer, filter, drill down and guarded 
   await slider.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(detail).toContainText("2026-08 기록");
-  await expect(detail.locator("dd")).toHaveText(["미입력", "미입력", "미입력"]);
+  await expect(detail.locator("dd")).toHaveText(["미입력", "미입력", "미입력", "미입력", "미입력"]);
   await expect(detail).toContainText("100 엔");
   await detail.getByRole("button", { name: "선택 월 입력·편집으로" }).click();
   await expect(

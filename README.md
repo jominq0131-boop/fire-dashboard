@@ -37,6 +37,8 @@ fire. 상승 흐름 마크, 브라우저 파비콘, Apple touch icon과 web app 
 
 ## 현재 개발 상태
 
+Milestone21은 [입력과 결과의 일관성](docs/milestone-21-plan.md)을 개선합니다. 최근 월 수지, 계좌 목록 갱신, 잔액 없는 FIRE 수지 불러오기를 지원합니다. [Issue #59](https://github.com/jominq0131-boop/fire-dashboard/issues/59)
+
 Milestone20은 월말·전월 중심의 기록 열기, 과거 월 이동, 변경 계좌 잔액 일괄 저장과 입력 중 수지 계산을 제공합니다. 화면 입력 초기화는 저장 자료를 보존합니다. [월말 기록 계약](docs/milestone-20-plan.md)과 [Issue #57](https://github.com/jominq0131-boop/fire-dashboard/issues/57)을 확인하세요.
 
 Milestone19는 전체 한국어 UI와 월 세후 연금·추가 소득/지급 시작 월을 추가합니다. 통화는 일본 엔(JPY), NISA·세금 가정은 일본 기준입니다. 소득으로 생활비를 먼저 충당하고 부족분만 인출하며 남는 소득은 현금으로 보관합니다. [계산·언어 계약](docs/milestone-19-plan.md)과 [Issue #54](https://github.com/jominq0131-boop/fire-dashboard/issues/54) 연결 PR에서 최종 검증·배포를 확인합니다. Milestone18과 테스트 안정화는 PR #52/#53, main2b5193a에서 CI·Pages·공개 확인을 마쳤습니다.

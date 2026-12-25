@@ -23,10 +23,12 @@ export function MonthlyManager({
   accountsRepository,
   onSummary,
   navigationRef,
+  accountsRevision = 0,
 }: {
   repository: MonthlyRepository;
   accountsRepository: AccountRepository;
   onSummary: (source: MetricsSource | null) => void;
+  accountsRevision?: number;
   navigationRef?: Ref<{
     openMonth: (month: string) => void;
     openToday: (accountId?: string) => void;
@@ -45,6 +47,23 @@ export function MonthlyManager({
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const running = useRef(false);
+  const loadedRef = useRef(false);
+  useEffect(() => {
+    if (!accountsRevision || !loadedRef.current) return;
+    let cancelled = false;
+    void accountsRepository
+      .list()
+      .then((items) => {
+        if (!cancelled) setAccounts(items);
+      })
+      .catch((e: unknown) => {
+        if (!cancelled)
+          setError(e instanceof Error ? e.message : "계좌 목록을 갱신할 수 없습니다.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accountsRevision, accountsRepository]);
   useEffect(() => {
     onSummary(loaded === month ? { month, accounts, records } : null);
   }, [loaded, month, accounts, records, onSummary]);
@@ -84,6 +103,7 @@ export function MonthlyManager({
       setAccounts(nextAccounts);
       setRecords(next);
       setLoaded(targetMonth);
+      loadedRef.current = true;
       setCash({
         income: next.cash ? String(next.cash.income) : "",
         expenses: next.cash ? String(next.cash.expenses) : "",
@@ -237,6 +257,10 @@ export function MonthlyManager({
       <p className="storage-note">
         오늘은 {today}입니다. 월말이나 다음 달에 대상 월의 계좌 잔액과 수입·지출을 정리하세요.
         모르는 금액은 비워 두세요. 0엔과 미기록은 구별합니다.
+      </p>
+      <p className="field-hint">
+        계좌 잔액은 자산 합계에, 월 수입·소비는 월 수지와 FIRE 저축 속도에 사용합니다. 두 금액은
+        자동 합산하지 않습니다.
       </p>
       <div className="closing-actions" aria-label="빠른 월 선택">
         <button

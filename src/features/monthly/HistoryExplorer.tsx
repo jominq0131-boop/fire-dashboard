@@ -217,6 +217,14 @@ export function HistoryExplorer({
             <dt>월 전체 투자 납입</dt>
             <dd>{yen(row.metrics.investmentContribution)}</dd>
           </div>
+          <div>
+            <dt>소비 후 수지</dt>
+            <dd>{yen(row.metrics.surplus)}</dd>
+          </div>
+          <div>
+            <dt>투자 후 잔액</dt>
+            <dd>{yen(row.metrics.remainingCash)}</dd>
+          </div>
         </dl>
         <details>
           <summary>이달 계좌별 내역({balances.length}개)</summary>
