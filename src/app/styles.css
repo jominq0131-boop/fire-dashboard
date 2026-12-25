@@ -646,6 +646,29 @@ form .account-actions {
   padding-bottom: 23px;
   border-bottom: 1px solid var(--line);
 }
+
+.closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.closing-actions button {
+  min-width: 0;
+}
+.closing-actions small {
+  color: var(--text-muted, inherit);
+}
+.closing-result {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem;
+  margin-block: 0.75rem;
+  border: 1px solid var(--border, currentColor);
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
 .month-toolbar label {
   flex: 1;
 }
