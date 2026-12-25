@@ -27,6 +27,7 @@ test("automatic latest assets, bounded chart, missing months, future exclusion a
   await page.reload();
   const overview = page.getByRole("region", { name: "전체 자산 현황" });
   await expect(overview.locator(".asset-value")).toHaveText("120 엔");
+  await overview.getByText("월별 기록표 펼치기").click();
   await expect(overview).toContainText("2026-09 월말 기준 입력");
   await expect(overview).toContainText("잔액 입력 1 / 2");
   await expect(overview.locator("tbody tr")).toHaveCount(12);

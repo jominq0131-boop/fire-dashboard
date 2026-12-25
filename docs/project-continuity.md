@@ -4,7 +4,11 @@
 
 실제 체크아웃은 `C:\Users\MINGYU\Documents\Codex\2026-09-04\fire-dashboard-next`입니다. 이전 사본 `files-pasted-by-the-user-fire`는 수정하지 않습니다. 저장소는 `jominq0131-boop/fire-dashboard`, 배포는 GitHub Pages입니다.
 
-## 현재 작업 — Milestone21 일관성
+## 현재 작업 — Milestone22 자산 변화
+
+[자산 변화 계약](milestone-22-plan.md)에 따라 공통 계좌 증감과 개요 정보 위계를 개선합니다. 기존 기록을 보존합니다.
+
+## 직전 작업 — Milestone21 일관성
 
 [Issue #59](https://github.com/jominq0131-boop/fire-dashboard/issues/59)의 [일관성 계약](milestone-21-plan.md)에 따라 월 수지·계좌·FIRE·차트 연결을 개선합니다. 시작 main e5bce17의 CI와 Pages 성공을 확인했습니다.
 
