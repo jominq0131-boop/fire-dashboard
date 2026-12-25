@@ -37,6 +37,8 @@ fire. 상승 흐름 마크, 브라우저 파비콘, Apple touch icon과 web app 
 
 ## 현재 개발 상태
 
+Milestone22는 [자산 변화와 개요 표시](docs/milestone-22-plan.md)를 개선합니다. 공통 계좌의 전월 증감은 감소도 표시하며 계좌 상태와 기록표는 펼쳐서 확인합니다.
+
 Milestone21은 [입력과 결과의 일관성](docs/milestone-21-plan.md)을 개선합니다. 최근 월 수지, 계좌 목록 갱신, 잔액 없는 FIRE 수지 불러오기를 지원합니다. [Issue #59](https://github.com/jominq0131-boop/fire-dashboard/issues/59)
 
 Milestone20은 월말·전월 중심의 기록 열기, 과거 월 이동, 변경 계좌 잔액 일괄 저장과 입력 중 수지 계산을 제공합니다. 화면 입력 초기화는 저장 자료를 보존합니다. [월말 기록 계약](docs/milestone-20-plan.md)과 [Issue #57](https://github.com/jominq0131-boop/fire-dashboard/issues/57)을 확인하세요.

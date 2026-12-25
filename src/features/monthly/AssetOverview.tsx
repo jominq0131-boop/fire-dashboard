@@ -69,6 +69,11 @@ export function AssetOverview({
       metrics: monthlyMetrics(source),
       change: monthChange(data.months[index - 1], source),
     })) ?? [];
+  const lastRecorded = rows
+    .slice()
+    .reverse()
+    .find((r) => r.metrics.assets !== null);
+  const signedYen = (n: number) => `${n > 0 ? "+" : ""}${yen(n)}`;
   return (
     <section className="asset-history" aria-label="전체 자산 현황" aria-busy={busy}>
       <article className="asset-card">
@@ -93,7 +98,7 @@ export function AssetOverview({
           <p>자산을 불러오는 중…</p>
         ) : (
           <>
-            <p>계좌별 마지막 확인 잔액 · {localDate()} 기준 기록</p>
+            <p className="dashboard-caption">계좌별 마지막 확인 잔액 · {localDate()} 기준</p>
             <div className="asset-value">
               <strong
                 aria-label={!current?.balances.length ? "총 금융자산: 데이터 없음" : undefined}
@@ -101,6 +106,21 @@ export function AssetOverview({
                 {current?.balances.length ? yen(total) : "—"}
               </strong>
             </div>
+            {lastRecorded && (
+              <p className="dashboard-caption">
+                {lastRecorded.source.month} 공통 계좌 전월 대비{" "}
+                {typeof lastRecorded.change.delta === "number" ? (
+                  <strong className={lastRecorded.change.delta < 0 ? "change-down" : "change-up"}>
+                    {signedYen(lastRecorded.change.delta)}
+                    {lastRecorded.change.percent !== null
+                      ? ` (${lastRecorded.change.percent > 0 ? "+" : ""}${lastRecorded.change.percent}%)`
+                      : ""}
+                  </strong>
+                ) : (
+                  "기록 없음"
+                )}
+              </p>
+            )}
             {current && (
               <p>
                 잔액 입력 {current.balances.length} / {current.accounts.length}개 계좌(사용 중지
@@ -112,7 +132,7 @@ export function AssetOverview({
               않습니다. 미기록 계좌는 합계에서 제외합니다.
             </p>
             {current && (
-              <details className="freshness-list" open>
+              <details className="freshness-list">
                 <summary>계좌별 확인 상태</summary>
                 {current.accounts.length === 0 ? (
                   <p>계좌를 등록하면 오늘 잔액부터 기록할 수 있습니다.</p>
@@ -202,61 +222,62 @@ export function AssetOverview({
           </label>
         </div>
         <p className="field-hint">
-          위 합계는 계좌별 마지막 확인 잔액이며 그래프는 각 월에 기록한 금액입니다. 최대 12개월을
-          표시합니다. 기록한 점을 선으로 연결하고, 미기록 월이나 계좌 구성 변경을 가로지르는 구간은
-          파선으로 표시합니다. 일부 계좌만 기록한 월은 빈 원입니다. 월중 확인액은 월말 평가액이
-          아닙니다. 같은 계좌의 연속 월에만 기록액 차이를 표시하며 운용수익과 구별합니다.
+          월별 기록액의 흐름입니다. 전월과 공통으로 기록한 계좌의 증감을 비교합니다. 미기록과 계좌
+          구성 변경은 점선으로 표시합니다.
         </p>
         {!error && !busy && (
           <>
             {data && (
               <HistoryExplorer data={data} onSelectMonth={onSelectMonth} onForecast={onForecast} />
             )}
-            <div
-              className="history-table"
-              role="region"
-              aria-label="월별 기록표·가로로 스크롤할 수 있습니다"
-              tabIndex={0}
-            >
-              <table>
-                <caption>월별 기록액과 비교</caption>
-                <thead>
-                  <tr>
-                    <th>월</th>
-                    <th>잔액 합계</th>
-                    <th>계좌 수</th>
-                    <th>기록액 차이</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.source.month}>
-                      <td>
-                        <button type="button" onClick={() => onSelectMonth(r.source.month)}>
-                          {r.source.month}
-                        </button>
-                      </td>
-                      <td>
-                        {yen(r.metrics.assets)}
-                        <small className="record-basis">
-                          {r.source.records.balances.some((b) => b.asOfDate)
-                            ? "확인일이 있는 기록"
-                            : "월말 입력·확인일 미기록"}
-                        </small>
-                      </td>
-                      <td>
-                        {r.metrics.recordedAccounts}/{r.metrics.totalAccounts}
-                      </td>
-                      <td>
-                        {r.change.delta === null
-                          ? "비교 불가"
-                          : `${yen(r.change.delta)}${r.change.percent === null ? "" : ` (${r.change.percent}%)`}`}
-                      </td>
+            <details className="history-table-details">
+              <summary>월별 기록표 펼치기</summary>
+              <div
+                className="history-table"
+                role="region"
+                aria-label="월별 기록표·가로로 스크롤할 수 있습니다"
+                tabIndex={0}
+              >
+                <table>
+                  <caption>월별 기록액과 비교</caption>
+                  <thead>
+                    <tr>
+                      <th>월</th>
+                      <th>잔액 합계</th>
+                      <th>계좌 수</th>
+                      <th>기록액 차이</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.source.month}>
+                        <td>
+                          <button type="button" onClick={() => onSelectMonth(r.source.month)}>
+                            {r.source.month}
+                          </button>
+                        </td>
+                        <td>
+                          {yen(r.metrics.assets)}
+                          <small className="record-basis">
+                            {r.source.records.balances.some((b) => b.asOfDate)
+                              ? "확인일이 있는 기록"
+                              : "월말 입력·확인일 미기록"}
+                          </small>
+                        </td>
+                        <td>
+                          {r.metrics.recordedAccounts}/{r.metrics.totalAccounts}
+                        </td>
+                        <td>
+                          {r.change.delta === null
+                            ? "공통 전월 기록 없음"
+                            : `${yen(r.change.delta)}${r.change.percent === null ? "" : ` (${r.change.percent}%)`}`}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </>
         )}
       </article>

@@ -31,18 +31,35 @@ export interface PortfolioOverview {
 export interface PortfolioRepository {
   readOverview(asOf: string, end?: string, today?: string): Promise<PortfolioOverview>;
 }
+export function sameRecordedAccounts(a: MetricsSource | undefined, b: MetricsSource) {
+  if (!a || a.records.balances.length !== b.records.balances.length) return false;
+  const ids = new Set(a.records.balances.map((v) => v.accountId));
+  return ids.size > 0 && b.records.balances.every((v) => ids.has(v.accountId));
+}
 export function monthChange(
   previous: MetricsSource | undefined,
   current: MetricsSource,
 ): { delta: MetricAmount; percent: number | null } {
   if (!previous || previous.month === "2199-12" || shiftMonth(previous.month, 1) !== current.month)
     return { delta: null, percent: null };
-  const ids = (source: MetricsSource) =>
-    JSON.stringify(source.records.balances.map((b) => b.accountId).sort());
-  const a = monthlyMetrics(previous).assets,
-    b = monthlyMetrics(current).assets;
-  if (typeof a !== "number" || typeof b !== "number" || ids(previous) !== ids(current))
-    return { delta: null, percent: null };
+  monthlyMetrics(previous);
+  monthlyMetrics(current);
+  const common = new Set(previous.records.balances.map((b) => b.accountId));
+  const matching = current.records.balances.filter((b) => common.has(b.accountId));
+  if (!matching.length) return { delta: null, percent: null };
+  const matchedIds = new Set(matching.map((b) => b.accountId));
+  const a = monthlyMetrics({
+    ...previous,
+    records: {
+      ...previous.records,
+      balances: previous.records.balances.filter((b) => matchedIds.has(b.accountId)),
+    },
+  }).assets;
+  const b = monthlyMetrics({
+    ...current,
+    records: { ...current.records, balances: matching },
+  }).assets;
+  if (typeof a !== "number" || typeof b !== "number") return { delta: null, percent: null };
   const delta = b - a;
   // Rounded to one decimal percent using integer arithmetic; zero has no rate.
   const signed = BigInt(b) - BigInt(a);

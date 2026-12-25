@@ -103,7 +103,7 @@ describe("asset time series", () => {
     b.records.balances[0].balance = 4;
     expect(monthChange(a, b).percent).toBe(33.3);
   });
-  it("does not compare missing, different accounts, nonconsecutive or overflowing months", () => {
+  it("does not compare missing, disjoint accounts, nonconsecutive or overflowing months", () => {
     const [a, b] = sources();
     expect(monthChange(undefined, b).delta).toBeNull();
     b.month = "2026-10";
@@ -115,6 +115,15 @@ describe("asset time series", () => {
     d.accounts = [...d.accounts, { ...d.accounts[0], id: "other" }];
     d.records.balances[0].accountId = "other";
     expect(monthChange(c, d).delta).toBeNull();
+    d.records.balances[0].accountId = c.records.balances[0].accountId;
+    d.records.balances.push({
+      ...d.records.balances[0],
+      id: "new",
+      accountId: "other",
+      balance: 999,
+    });
+    d.records.balances[0].balance = 80;
+    expect(monthChange(c, d)).toEqual({ delta: -20, percent: -20 });
     const [e, f] = sources();
     for (const source of [e, f]) {
       source.accounts = [...source.accounts, { ...source.accounts[0], id: "extra" }];

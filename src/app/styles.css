@@ -1235,6 +1235,50 @@ form .account-actions {
   display: grid;
   gap: 20px;
 }
+.asset-history .asset-card {
+  border-radius: 22px;
+}
+.asset-history .asset-value strong {
+  font-size: clamp(32px, 4.5vw, 62px);
+  letter-spacing: -0.055em;
+  line-height: 1.15;
+}
+.dashboard-caption {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.change-down {
+  color: var(--danger);
+}
+.change-up {
+  color: var(--accent);
+}
+.asset-history .freshness-list {
+  margin-top: 12px;
+}
+.history-table-details {
+  margin-top: 16px;
+  color: var(--muted);
+}
+.history-table-details > summary,
+.freshness-list > summary {
+  cursor: pointer;
+  padding-block: 10px;
+}
+.analysis-summary > .change-down strong {
+  color: var(--danger);
+}
+.analysis-summary > .change-up strong {
+  color: var(--accent);
+}
+.app-layout .analysis-summary > div {
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+.app-layout .analysis-summary span,
+.app-layout .analysis-summary small {
+  color: var(--muted);
+}
 .overview-grid {
   grid-template-columns: minmax(0, 1fr);
 }

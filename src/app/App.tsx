@@ -139,17 +139,10 @@ export function App({
             />
             <article className="start-card">
               <span className="step-indicator">기록을 놓쳤어도 여기서 다시 시작</span>
-              <h2 aria-label="금융 기록을 월별로 남겨 보세요">
-                <span>금융 기록을</span>
-                <span>월별로 남겨 보세요</span>
-              </h2>
-              <p>
-                과거 잔액이 기억나지 않아도 괜찮아요.
-                <br />
-                확인할 수 있는 날의 잔액부터 이어 가세요.
-              </p>
+              <h2>월별 기록 관리</h2>
+              <p>계좌 잔액과 월 수입·지출을 기록하고 이전 달과 비교하세요.</p>
               <a className="primary-link" href="#monthly">
-                오늘부터 기록 이어가기 <Icon name="arrow" />
+                월별 기록 열기 <Icon name="arrow" />
               </a>
               <a className="start-footnote" href="#fire">
                 목표까지 걸리는 기간 계산

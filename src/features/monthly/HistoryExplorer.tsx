@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { InteractiveLineChart, type ChartSeries } from "../charts/InteractiveLineChart";
 import { monthlyMetrics, type MetricAmount } from "../../domain/metrics";
-import { monthChange, type PortfolioOverview } from "../../domain/portfolio";
+import { monthChange, sameRecordedAccounts, type PortfolioOverview } from "../../domain/portfolio";
 import { observationStatus, localDate } from "../../domain/observations";
 const yen = (n: MetricAmount) =>
   typeof n === "number"
@@ -9,6 +9,7 @@ const yen = (n: MetricAmount) =>
     : n === "overflow"
       ? "계산 범위 초과"
       : "미입력";
+const signed = (n: MetricAmount) => (typeof n === "number" && n > 0 ? `+${yen(n)}` : yen(n));
 export function HistoryExplorer({
   data,
   onSelectMonth,
@@ -33,7 +34,20 @@ export function HistoryExplorer({
       : r.metrics.assets;
     return typeof n === "number" ? n : null;
   });
-  const change = monthChange(months[index - 1], row.source);
+  const scoped = (source: (typeof months)[number]) =>
+    account
+      ? {
+          ...source,
+          records: {
+            ...source.records,
+            balances: source.records.balances.filter((b) => b.accountId === account),
+          },
+        }
+      : source;
+  const change = monthChange(
+    months[index - 1] ? scoped(months[index - 1]) : undefined,
+    scoped(row.source),
+  );
   const investmentSources = rows.map(({ source }) => {
     const ids = new Set(
       source.accounts
@@ -59,7 +73,10 @@ export function HistoryExplorer({
       values,
       kind: "area",
       connect: rows.map((r, i) =>
-        account ? true : monthChange(months[i - 1], r.source).delta !== null,
+        account
+          ? true
+          : sameRecordedAccounts(months[i - 1], r.source) &&
+            monthChange(months[i - 1], r.source).delta !== null,
       ),
       hollow: rows.map((r) => !account && r.metrics.recordedAccounts !== r.metrics.totalAccounts),
       missing: rows.map((r) =>
@@ -73,7 +90,9 @@ export function HistoryExplorer({
       label: "그중 NISA·과세 투자",
       kind: "bar",
       connect: investmentSources.map(
-        (source, i) => monthChange(investmentSources[i - 1], source).delta !== null,
+        (source, i) =>
+          sameRecordedAccounts(investmentSources[i - 1], source) &&
+          monthChange(investmentSources[i - 1], source).delta !== null,
       ),
       values: investmentValues.map((n) => (typeof n === "number" ? n : null)),
       missing: investmentValues.map((n) =>
@@ -159,12 +178,18 @@ export function HistoryExplorer({
           <span>{row.source.month} · 기록한 자산 합계</span>
           <strong>{yen(row.metrics.assets)}</strong>
         </div>
-        <div>
-          <span>같은 계좌의 전월 차이</span>
-          <strong>{yen(change.delta)}</strong>
+        <div
+          className={
+            typeof change.delta === "number" ? (change.delta < 0 ? "change-down" : "change-up") : ""
+          }
+        >
+          <span>공통 계좌 전월 대비</span>
+          <strong>{signed(change.delta)}</strong>
           <small>
             {change.percent === null
-              ? "비교 가능한 연속 월이 필요합니다"
+              ? change.delta === null
+                ? "공통 전월 기록 없음"
+                : "전월 기준 0엔 또는 비율 범위 초과"
               : `${change.percent > 0 ? "+" : ""}${change.percent.toLocaleString("ko-KR")}%`}
           </small>
         </div>
@@ -201,8 +226,8 @@ export function HistoryExplorer({
           기록액이며 미기록 계좌는 제외합니다.
         </p>
         <p>
-          {account ? "전체 계좌 합계의 전월 차이" : "전월 기록과의 차이"}：{yen(change.delta)}
-          {change.delta === null ? "(같은 계좌의 연속 월이 필요합니다)" : ""}
+          {account ? "선택 계좌의 전월 차이" : "공통 계좌의 전월 차이"}：{signed(change.delta)}
+          {change.delta === null ? "(공통 전월 기록 없음)" : " (공통 계좌 기준)"}
         </p>
         <dl className="metrics-list">
           <div>
