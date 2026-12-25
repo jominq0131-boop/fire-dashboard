@@ -1,4 +1,5 @@
 import { localDate, monthEnd, observationStatus } from "../../domain/observations";
+import { closingMonth, draftCashBalance, shiftMonth } from "../../domain/monthly-close";
 import type { MetricsSource } from "../../domain/metrics";
 import { useEffect, useRef, useState, useImperativeHandle, type Ref } from "react";
 import type { AccountRepository } from "../../domain/accounts";
@@ -9,10 +10,14 @@ import {
   type MonthlyRepository,
   type MonthRecords,
 } from "../../domain/monthly";
-const initialMonth = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-};
+const initialMonth = () => closingMonth(localDate());
+const emptyCash = () => ({ income: "", expenses: "", investmentContribution: "", note: "" });
+const signedYen = (value: ReturnType<typeof draftCashBalance>) =>
+  value === null
+    ? "미계산"
+    : value === "overflow"
+      ? "계산 범위 초과"
+      : `${value > 0 ? "+" : ""}${value.toLocaleString("ko-KR")} 엔`;
 export function MonthlyManager({
   repository,
   accountsRepository,
@@ -31,12 +36,7 @@ export function MonthlyManager({
   const [loaded, setLoaded] = useState<string | null>(null);
   const [records, setRecords] = useState<MonthRecords>({ cash: null, balances: [] });
   const [accounts, setAccounts] = useState<AssetAccount[]>([]);
-  const [cash, setCash] = useState({
-    income: "",
-    expenses: "",
-    investmentContribution: "",
-    note: "",
-  });
+  const [cash, setCash] = useState(emptyCash);
   const [dates, setDates] = useState<Record<string, string>>({});
   const [balances, setBalances] = useState<Record<string, string>>({});
   const [dirtyCash, setDirtyCash] = useState(false);
@@ -99,7 +99,13 @@ export function MonthlyManager({
               recordToday
                 ? localDate()
                 : (saved?.asOfDate ??
-                  (saved ? "" : targetMonth === localDate().slice(0, 7) ? localDate() : "")),
+                  (saved
+                    ? ""
+                    : targetMonth === localDate().slice(0, 7)
+                      ? localDate()
+                      : targetMonth < localDate().slice(0, 7)
+                        ? monthEnd(targetMonth)
+                        : "")),
             ];
           }),
         ),
@@ -161,6 +167,64 @@ export function MonthlyManager({
       setBusy(false);
     }
   }
+  async function saveBalances() {
+    if (loaded !== month || running.current) return;
+    const targets = accounts.filter((account) => dirtyBalances.has(account.id));
+    if (!targets.length) return;
+    running.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    let saved = 0;
+    try {
+      const values = targets.map((account) => {
+        const date = dates[account.id] || undefined;
+        if (!date && !records.balances.some((b) => b.accountId === account.id && !b.asOfDate))
+          throw new Error(`${account.name}의 확인일을 입력해 주세요.`);
+        return { account, balance: parseYen(balances[account.id] ?? ""), date };
+      });
+      for (const { account, balance, date } of values) {
+        const result = await repository.saveBalance(
+          month,
+          account.id,
+          balance,
+          records.balances.find((b) => b.accountId === account.id) ?? null,
+          date,
+        );
+        setRecords((previous) => ({
+          ...previous,
+          balances: [...previous.balances.filter((b) => b.accountId !== account.id), result],
+        }));
+        setDirtyBalances((previous) => {
+          const next = new Set(previous);
+          next.delete(account.id);
+          return next;
+        });
+        saved++;
+      }
+      setMessage(`계좌 잔액 ${saved}개를 저장했습니다.`);
+    } catch (e) {
+      setError(
+        `${saved}개 저장 완료. ${e instanceof Error ? e.message : "저장하지 못했습니다."} 남은 입력은 보존됩니다.`,
+      );
+    } finally {
+      running.current = false;
+      setBusy(false);
+    }
+  }
+  function clearDraft() {
+    if (!window.confirm("화면의 입력란을 비울까요? 저장된 기록은 삭제하지 않습니다.")) return;
+    setCash(emptyCash());
+    setBalances({});
+    setDates({});
+    setDirtyCash(true);
+    setDirtyBalances(new Set());
+    setMessage("입력란을 비웠습니다. 저장된 기록은 그대로입니다.");
+    setError("");
+  }
+  const today = localDate();
+  const surplus = draftCashBalance(cash.income, cash.expenses);
+  const remaining = draftCashBalance(cash.income, cash.expenses, cash.investmentContribution);
   return (
     <section className="account-panel monthly-panel" aria-labelledby="monthly-heading">
       <div className="section-heading">
@@ -171,9 +235,35 @@ export function MonthlyManager({
         <span className="subtle-badge">{loaded === month ? "편집 중인 월" : "월 선택"}</span>
       </div>
       <p className="storage-note">
-        기억나지 않는 월은 빈칸으로 두어도 괜찮습니다. 확인한 날의 잔액부터 이어 가세요. 0엔과
-        미기록은 구별합니다.
+        오늘은 {today}입니다. 월말이나 다음 달에 대상 월의 계좌 잔액과 수입·지출을 정리하세요.
+        모르는 금액은 비워 두세요. 0엔과 미기록은 구별합니다.
       </p>
+      <div className="closing-actions" aria-label="빠른 월 선택">
+        <button
+          type="button"
+          disabled={busy || month <= "1900-01"}
+          onClick={() => void load(shiftMonth(month, -1))}
+        >
+          이전 달
+        </button>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void load(shiftMonth(today.slice(0, 7), -1))}
+        >
+          지난달
+        </button>
+        <button type="button" disabled={busy} onClick={() => void load(today.slice(0, 7))}>
+          이번 달
+        </button>
+        <button
+          type="button"
+          disabled={busy || month >= "2199-12"}
+          onClick={() => void load(shiftMonth(month, 1))}
+        >
+          다음 달
+        </button>
+      </div>
       <div className="month-toolbar">
         <label>
           대상 월
@@ -223,14 +313,53 @@ export function MonthlyManager({
         <>
           <div className="balance-heading">
             <h3>확인한 잔액(엔)</h3>
-            <span>계좌별 저장</span>
+            <span>
+              {records.balances.length} / {accounts.length}개 저장
+            </span>
           </div>
           <p className="field-hint">
-            은행·증권 앱에서 확인한 날짜와 금액을 입력하세요. 월말 기록을 놓쳤다면 거래 내역을
-            확인하거나, 과거는 빈칸으로 두고 오늘부터 다시 시작해도 됩니다. 계좌당 월 1건을 저장하며
-            같은 월에 다시 입력하면 갱신됩니다.
+            과거 월은 월말 날짜를 기본 제안합니다. 은행·증권 앱에서 확인한 날짜와 금액으로
+            수정하세요. 월말 기록을 놓쳤다면 거래 내역을 확인하거나, 과거는 빈칸으로 두고 오늘부터
+            다시 시작해도 됩니다. 계좌당 월 1건을 저장하며 같은 월에 다시 입력하면 갱신됩니다.
           </p>
           {accounts.length === 0 && <p>먼저 계좌를 등록해 주세요.</p>}
+          <div className="closing-actions">
+            <button
+              type="button"
+              disabled={busy || month > today.slice(0, 7)}
+              onClick={() => {
+                const date = monthEnd(month) < today ? monthEnd(month) : today;
+                if (date.slice(0, 7) !== month) return;
+                setDates((previous) => ({
+                  ...previous,
+                  ...Object.fromEntries(
+                    accounts.filter((a) => !previous[a.id]).map((a) => [a.id, date]),
+                  ),
+                }));
+                setDirtyBalances(
+                  (previous) =>
+                    new Set([
+                      ...previous,
+                      ...accounts
+                        .filter(
+                          (a) =>
+                            !dates[a.id] && balances[a.id] !== undefined && balances[a.id] !== "",
+                        )
+                        .map((a) => a.id),
+                    ]),
+                );
+              }}
+            >
+              빈 확인일에 {monthEnd(month) < today ? "월말 날짜" : "오늘 날짜"} 적용
+            </button>
+            <button
+              type="button"
+              disabled={busy || !dirtyBalances.size}
+              onClick={() => void saveBalances()}
+            >
+              변경한 잔액 한 번에 저장
+            </button>
+          </div>
           <div className="monthly-balances">
             {accounts.map((account) => (
               <form
@@ -341,9 +470,28 @@ export function MonthlyManager({
                   />
                 </label>
               </div>
+              <div className="closing-result">
+                <strong>소비 후 수지 {signedYen(surplus)}</strong>
+                <span>
+                  {typeof surplus === "number"
+                    ? surplus > 0
+                      ? "흑자"
+                      : surplus < 0
+                        ? "적자"
+                        : "균형"
+                    : "수입과 소비 지출을 입력하세요"}
+                </span>
+                <small>수입 − 소비 지출 · 투자 후 잔액 {signedYen(remaining)}</small>
+              </div>
               <button type="submit">현금 수입·지출 저장</button>
             </fieldset>
           </form>
+          <div className="closing-actions">
+            <button type="button" disabled={busy} onClick={clearDraft}>
+              화면 입력란 비우기
+            </button>
+            <small>저장된 기록은 유지됩니다. 다시 불러오면 저장값이 표시됩니다.</small>
+          </div>
         </>
       )}
     </section>
