@@ -16,7 +16,7 @@ test("inspect history with keyboard and pointer, filter, drill down and guarded 
     detail = page.getByRole("region", { name: "선택 월 상세" }),
     fire = page.locator("#fire");
   await expect(detail).toContainText("2026-09 기록");
-  await expect(detail.locator("dd")).toHaveText(["100 엔", "20 엔", "30 엔"]);
+  await expect(detail.locator("dd")).toHaveText(["100 엔", "20 엔", "30 엔", "80 엔", "50 엔"]);
   await expect(detail).toContainText("20 엔");
   await expect(overview.locator(".recharts-line-curve")).toHaveCount(1);
   await expect(overview.locator(".recharts-area-area")).toHaveCount(1);
