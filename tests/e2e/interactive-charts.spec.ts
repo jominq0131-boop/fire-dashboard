@@ -24,7 +24,7 @@ test("inspect history with keyboard and pointer, filter, drill down and guarded 
   await slider.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(detail).toContainText("2026-08 기록");
-  await expect(detail.locator("dd")).toHaveText(["미입력", "미입력", "미입력"]);
+  await expect(detail.locator("dd")).toHaveText(["미입력", "미입력", "미입력", "미입력", "미입력"]);
   await expect(detail).toContainText("100 엔");
   await detail.getByRole("button", { name: "선택 월 입력·편집으로" }).click();
   await expect(
