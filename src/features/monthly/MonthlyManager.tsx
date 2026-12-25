@@ -45,15 +45,6 @@ export function MonthlyManager({
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const running = useRef(false);
-  const initialLoad = useRef(false);
-  useEffect(() => {
-    if (!initialLoad.current) {
-      initialLoad.current = true;
-      void load(initialMonth());
-    }
-    // Load the suggested closing month once when the panel opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   useEffect(() => {
     onSummary(loaded === month ? { month, accounts, records } : null);
   }, [loaded, month, accounts, records, onSummary]);

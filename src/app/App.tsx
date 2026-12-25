@@ -5,6 +5,8 @@ import { MonthlyManager } from "../features/monthly/MonthlyManager";
 import type { AccountRepository } from "../domain/accounts";
 import { AccountManager } from "../features/accounts/AccountManager";
 import type { MetricsSource } from "../domain/metrics";
+import { closingMonth } from "../domain/monthly-close";
+import { localDate } from "../domain/observations";
 import { MonthlyOverview } from "../features/monthly/MonthlyOverview";
 import { AssetOverview } from "../features/monthly/AssetOverview";
 import { BackupManager } from "../features/backup/BackupManager";
@@ -68,7 +70,13 @@ export function App({
             <Icon name="home" />
             개요
           </a>
-          <a href="#monthly" aria-current={active === "#monthly" ? "location" : undefined}>
+          <a
+            href="#monthly"
+            onClick={() => {
+              if (!summary) navigationRef.current?.openMonth(closingMonth(localDate()));
+            }}
+            aria-current={active === "#monthly" ? "location" : undefined}
+          >
             <Icon name="calendar" />
             월별 기록
           </a>

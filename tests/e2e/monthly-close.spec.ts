@@ -5,6 +5,7 @@ test("전월 마감과 과거 기록, 실시간 수지, 입력 초기화", async
   await page.goto("/");
   const panel = page.getByRole("region", { name: "월별 기록" });
   await expect(panel.getByLabel("대상 월")).toHaveValue("2026-02");
+  await panel.getByRole("button", { name: "기록 불러오기" }).click();
   await expect(panel.getByLabel("수입", { exact: true })).toBeVisible();
   await panel.getByLabel("수입", { exact: true }).fill("100");
   await panel.getByLabel("소비 지출").fill("120");
