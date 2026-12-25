@@ -117,6 +117,7 @@ test("long names and maximum yen keep cards, actions and fields within their tra
   await page.reload();
   await expect(card.locator(".asset-value")).toContainText("9,007,199,254,740,991");
   expect(Math.abs((await card.boundingBox())!.width - emptyWidth)).toBeLessThan(1);
+  await card.getByText("계좌별 확인 상태").click();
   await card.getByRole("button", { name: `${name} 갱신`, exact: true }).click();
   await expect(page.getByLabel(`${name} 잔액`, { exact: true })).toHaveValue(
     String(Number.MAX_SAFE_INTEGER),

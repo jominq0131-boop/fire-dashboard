@@ -31,6 +31,7 @@ test("resume today, retain last-known accounts, show actual dates and preserve f
   await expect(overview.locator(".asset-value")).toHaveText("420 엔");
   await expect(overview).toContainText("갱신 후 32일 이상");
   await expect(overview).toContainText("미기록");
+  await overview.getByText("계좌별 확인 상태").click();
   await overview.getByRole("button", { name: "합성오래된계좌 갱신" }).click();
   await expect(monthly.getByLabel("합성오래된계좌 잔액", { exact: true })).toBeFocused();
   await expect(monthly.getByLabel("합성오래된계좌 확인일")).toHaveValue("2026-09-04");
